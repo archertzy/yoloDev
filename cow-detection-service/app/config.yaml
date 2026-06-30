@@ -1,0 +1,14 @@
+storage:
+  data_root: ../data/cow-detection
+model:
+  active: cow.pt
+dataset:
+  class_name: cow
+  class_id: 0
+training:
+  default_device: cpu
+auth:
+  jwt_secret: cow-detection-jwt-secret-change-me-2026
+  jwt_expire_hours: 72
+  initial_admin_username: admin
+  initial_admin_password: admin123

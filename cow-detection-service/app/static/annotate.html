@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>标注修正台</title>
+  <link rel="stylesheet" href="/static/annotate.css?v=20260609-annotate-target">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Cow Detection Service</p>
+        <h1>标注修正台</h1>
+        <p class="subtitle">自动检测后手动修正牛框，保存为训练标注。</p>
+      </div>
+      <nav>
+        <a href="/web">检测测试</a>
+        <a href="/train-web">训练测试</a>
+      </nav>
+    </header>
+
+    <section class="layout">
+      <aside class="panel tools">
+        <h2>操作</h2>
+        <div class="import-target">
+          <label>
+            导入到数据集
+            <select id="datasetInput">
+              <option value="default">default</option>
+            </select>
+          </label>
+          <label>
+            导入分组
+            <select id="splitInput">
+              <option value="train">train 训练集</option>
+              <option value="val">val 验证集</option>
+            </select>
+          </label>
+        </div>
+        <label class="file-picker">
+          <input id="imageInput" type="file" accept="image/*">
+          <span>选择图片并检测</span>
+          <small id="fileName">JPG、PNG 均可</small>
+        </label>
+        <label class="folder-picker">
+          <input id="folderInput" type="file" accept="image/*" webkitdirectory multiple>
+          <span>选择文件夹批量导入</span>
+          <small id="queueInfo">未选择文件夹</small>
+        </label>
+
+        <div class="params">
+          <label>置信度 <input id="confInput" type="number" min="0.01" max="1" step="0.05" value="0.25"></label>
+          <label>IoU <input id="iouInput" type="number" min="0.1" max="1" step="0.05" value="0.45"></label>
+        </div>
+
+        <button id="detectButton" class="primary-button" type="button" disabled>重新检测</button>
+        <div class="queue-actions">
+          <button id="prevButton" type="button" disabled>上一张</button>
+          <button id="nextButton" type="button" disabled>下一张</button>
+        </div>
+        <button id="addBoxButton" type="button" disabled>新增牛框</button>
+        <button id="deleteBoxButton" type="button" disabled>删除选中框</button>
+
+        <button id="saveButton" class="save-button" type="button" disabled>保存标注</button>
+        <button id="saveNextButton" class="save-button" type="button" disabled>保存并下一张</button>
+
+        <p class="message" id="message">请选择一张图片。</p>
+      </aside>
+
+      <section class="panel canvas-panel">
+        <div class="canvas-head">
+          <div>
+            <h2>原图与可编辑牛框</h2>
+            <p id="summary">等待检测</p>
+          </div>
+          <strong id="boxCount">0 个框</strong>
+        </div>
+        <div class="stage" id="stage">
+          <img id="sourceImage" alt="待标注原图">
+          <svg id="boxLayer"></svg>
+          <div class="empty-state" id="emptyState">上传图片后，这里会显示原图和可修改的检测框。</div>
+        </div>
+      </section>
+    </section>
+
+    <section class="panel table-panel">
+      <h2>当前框坐标</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>标签</th>
+              <th>x1</th>
+              <th>y1</th>
+              <th>x2</th>
+              <th>y2</th>
+            </tr>
+          </thead>
+          <tbody id="boxesBody">
+            <tr><td colspan="6" class="blank-row">暂无标注框</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/annotate.js?v=20260609-annotate-target"></script>
+</body>
+</html>

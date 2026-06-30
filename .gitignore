@@ -1,0 +1,38 @@
+# Python environments and caches
+**/.venv/
+**/venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+
+# Runtime state and generated output
+*.log
+*.db
+*.sqlite
+*.sqlite3
+/data/
+/cow-detection-service.zip
+data/**/outputs/
+data/**/runs/
+data/**/*.cache
+
+# IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Codex task notes (not project files)
+task_plan.md
+findings.md
+progress.md

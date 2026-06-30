@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>牧场智能识别管理后台</title>
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-backdrop" aria-hidden="true"></div>
+      <div class="login-card">
+        <div class="login-card-head">
+          <div class="login-mark">牧</div>
+          <div>
+            <h1>牧场智能识别管理</h1>
+            <p>牛羊检测管理后台</p>
+          </div>
+        </div>
+        <form class="train-form login-form" id="loginForm">
+          <label class="login-field" data-required="true">账号<input id="loginUsername" type="text" autocomplete="username" value="admin"></label>
+          <label class="login-field" data-required="true">密码<input id="loginPassword" type="password" autocomplete="current-password" placeholder="请输入密码" value="admin123"></label>
+          <div class="button-row">
+            <button type="submit" class="primary-button" id="loginButton">登录</button>
+          </div>
+        </form>
+        <p class="hint" id="loginStatus">首次启动会自动创建默认管理员：admin / admin123。</p>
+      </div>
+  </section>
+
+  <main class="admin-shell hidden" id="consoleShell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">牧</div>
+        <div>
+          <h1>牧场识别管理后台</h1>
+          <p id="healthText">正在连接服务</p>
+        </div>
+      </div>
+
+      <nav class="menu" aria-label="后台菜单">
+        <section class="menu-section is-open" data-menu-group="cow">
+          <button type="button" class="menu-group-trigger" aria-expanded="true">
+            <span class="menu-icon" aria-hidden="true"></span>
+            <span>牛类操作</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </button>
+          <div class="menu-subtree">
+            <div class="menu-grid">
+              <button type="button" class="menu-item active" data-view="detect">图片识别</button>
+              <button type="button" class="menu-item" data-view="video">视频识别</button>
+              <button type="button" class="menu-item" data-view="annotate">标注修正</button>
+              <button type="button" class="menu-item" data-view="datasets">数据集</button>
+              <button type="button" class="menu-item" data-view="training">训练</button>
+              <button type="button" class="menu-item" data-view="models">模型</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="menu-section" data-menu-group="sheep">
+          <button type="button" class="menu-group-trigger" aria-expanded="false">
+            <span class="menu-icon" aria-hidden="true"></span>
+            <span>羊类操作</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </button>
+          <div class="menu-subtree">
+            <div class="menu-grid">
+              <button type="button" class="menu-item" data-view="sheep-detect">图片识别</button>
+              <button type="button" class="menu-item" data-view="sheep-video">视频识别</button>
+              <button type="button" class="menu-item" data-view="sheep-annotate">标注修正</button>
+              <button type="button" class="menu-item" data-view="sheep-datasets">数据集</button>
+              <button type="button" class="menu-item" data-view="sheep-training">训练</button>
+              <button type="button" class="menu-item" data-view="sheep-models">模型</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="menu-section" data-menu-group="system">
+          <button type="button" class="menu-group-trigger" aria-expanded="false">
+            <span class="menu-icon" aria-hidden="true"></span>
+            <span>系统管理</span>
+            <span class="menu-chevron" aria-hidden="true"></span>
+          </button>
+          <div class="menu-subtree">
+            <div class="menu-grid">
+              <button type="button" class="menu-item full-item" data-view="accounts">管理员账号</button>
+            </div>
+          </div>
+        </section>
+      </nav>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="viewEyebrow">Detection</p>
+          <h2 id="viewTitle">牛类图片识别</h2>
+        </div>
+        <div class="top-actions">
+          <div class="status-pill" id="trainingBadge">训练状态：读取中</div>
+          <div class="status-pill" id="currentUserText">未登录</div>
+          <button type="button" class="ghost-button" id="logoutButton">退出登录</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-detect">
+        <iframe title="牛类图片识别" src="/web"></iframe>
+      </section>
+
+      <section class="view" id="view-sheep-detect">
+        <iframe title="羊类图片识别" src="/sheep/web"></iframe>
+      </section>
+
+      <section class="view" id="view-annotate">
+        <iframe title="牛类标注修正" src="/annotate?v=20260609-annotate-target"></iframe>
+      </section>
+
+      <section class="view" id="view-sheep-annotate">
+        <iframe title="羊类标注修正" src="/sheep/annotate?v=20260609-annotate-target"></iframe>
+      </section>
+
+      <section class="view" id="view-video">
+        <div class="panel-grid">
+          <section class="panel">
+            <div class="panel-head"><h3>牛类短视频检测</h3></div>
+            <form class="train-form" id="videoForm">
+              <label class="full-field">视频文件<input id="videoInput" type="file" accept="video/*"></label>
+              <label>置信度<input id="videoConfInput" type="number" min="0.05" max="0.95" step="0.01" value="0.25"></label>
+              <label>IoU<input id="videoIouInput" type="number" min="0.05" max="0.95" step="0.01" value="0.45"></label>
+              <label>帧间隔<input id="frameStrideInput" type="number" min="1" max="30" value="1"></label>
+              <label>最大秒数<input id="maxSecondsInput" type="number" min="1" max="300" value="30"></label>
+              <div class="button-row"><button type="submit" class="primary-button" id="videoDetectButton">开始视频检测</button></div>
+            </form>
+            <p class="hint">用于短视频检测。帧间隔为 1 时追踪最完整。</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>视频统计</h3></div>
+            <div class="metric-grid compact-metrics">
+              <div class="metric"><span id="uniqueCowCount">0</span><small>出现过的牛</small></div>
+              <div class="metric"><span id="maxCowCount">0</span><small>单帧最多</small></div>
+              <div class="metric"><span id="processedFrames">0</span><small>处理帧数</small></div>
+              <div class="metric"><span id="videoDuration">0</span><small>视频秒数</small></div>
+            </div>
+            <p class="hint" id="videoSummary">等待视频检测</p>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head"><h3>追踪结果视频</h3></div>
+            <video id="resultVideo" controls playsinline></video>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head"><h3>牛只追踪明细</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Track ID</th><th>标签</th><th>首次帧</th><th>最后帧</th><th>出现帧数</th><th>首次时间</th><th>最后时间</th><th>最高置信度</th></tr>
+                </thead>
+                <tbody id="tracksBody"><tr><td colspan="8" class="blank-row">暂无追踪结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-sheep-video">
+        <div class="panel-grid">
+          <section class="panel">
+            <div class="panel-head"><h3>羊类短视频检测</h3></div>
+            <form class="train-form" id="sheepVideoForm">
+              <label class="full-field">视频文件<input id="sheepVideoInput" type="file" accept="video/*"></label>
+              <label>置信度<input id="sheepVideoConfInput" type="number" min="0.05" max="0.95" step="0.01" value="0.25"></label>
+              <label>IoU<input id="sheepVideoIouInput" type="number" min="0.05" max="0.95" step="0.01" value="0.45"></label>
+              <label>帧间隔<input id="sheepFrameStrideInput" type="number" min="1" max="30" value="1"></label>
+              <label>最大秒数<input id="sheepMaxSecondsInput" type="number" min="1" max="300" value="30"></label>
+              <div class="button-row"><button type="submit" class="primary-button" id="sheepVideoDetectButton">开始视频检测</button></div>
+            </form>
+            <p class="hint">调用羊类模型执行同样的视频追踪检测。</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>视频统计</h3></div>
+            <div class="metric-grid compact-metrics">
+              <div class="metric"><span id="sheepUniqueCowCount">0</span><small>出现过的羊</small></div>
+              <div class="metric"><span id="sheepMaxCowCount">0</span><small>单帧最多</small></div>
+              <div class="metric"><span id="sheepProcessedFrames">0</span><small>处理帧数</small></div>
+              <div class="metric"><span id="sheepVideoDuration">0</span><small>视频秒数</small></div>
+            </div>
+            <p class="hint" id="sheepVideoSummary">等待视频检测</p>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head"><h3>追踪结果视频</h3></div>
+            <video id="sheepResultVideo" controls playsinline></video>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head"><h3>羊只追踪明细</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Track ID</th><th>标签</th><th>首次帧</th><th>最后帧</th><th>出现帧数</th><th>首次时间</th><th>最后时间</th><th>最高置信度</th></tr>
+                </thead>
+                <tbody id="sheepTracksBody"><tr><td colspan="8" class="blank-row">暂无追踪结果</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-training">
+        <div class="panel-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>牛类数据集状态</h3>
+              <button type="button" class="ghost-button" id="refreshDataset">刷新</button>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><span id="trainImages">0</span><small>训练图片</small></div>
+              <div class="metric"><span id="trainLabels">0</span><small>训练标签</small></div>
+              <div class="metric"><span id="valImages">0</span><small>验证图片</small></div>
+              <div class="metric"><span id="valLabels">0</span><small>验证标签</small></div>
+            </div>
+            <p class="hint" id="datasetYaml">data.yaml：-</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>启动牛类训练</h3></div>
+            <form class="train-form" id="trainForm">
+              <label>训练数据集<select id="cowTrainDatasetInput"></select></label>
+              <label>Epochs<input id="epochsInput" type="number" min="1" max="300" value="1"></label>
+              <label>Batch<input id="batchInput" type="number" min="1" max="64" value="2"></label>
+              <label>Image Size<input id="imgszInput" type="number" min="128" max="2048" value="640"></label>
+              <label>Device<input id="deviceInput" type="text" value="cpu"></label>
+              <div class="button-row">
+                <button type="submit" class="primary-button" id="startTraining">启动训练</button>
+                <button type="button" class="danger-button" id="stopTraining">终止训练</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head">
+              <h3>训练状态</h3>
+              <button type="button" class="ghost-button" id="refreshTraining">刷新</button>
+            </div>
+            <dl class="status-list">
+              <div><dt>状态</dt><dd id="statusState">-</dd></div>
+              <div><dt>消息</dt><dd id="statusMessage">-</dd></div>
+              <div><dt>开始时间</dt><dd id="startedAt">-</dd></div>
+              <div><dt>结束时间</dt><dd id="finishedAt">-</dd></div>
+              <div><dt>进程 ID</dt><dd id="trainingPid">-</dd></div>
+              <div><dt>最近模型</dt><dd id="lastModel">-</dd></div>
+            </dl>
+            <pre id="rawStatus">{}</pre>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-sheep-training">
+        <div class="panel-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>羊类数据集状态</h3>
+              <button type="button" class="ghost-button" id="refreshSheepDataset">刷新</button>
+            </div>
+            <div class="metric-grid">
+              <div class="metric"><span id="sheepTrainImages">0</span><small>训练图片</small></div>
+              <div class="metric"><span id="sheepTrainLabels">0</span><small>训练标签</small></div>
+              <div class="metric"><span id="sheepValImages">0</span><small>验证图片</small></div>
+              <div class="metric"><span id="sheepValLabels">0</span><small>验证标签</small></div>
+            </div>
+            <p class="hint" id="sheepDatasetYaml">data.yaml：-</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>启动羊类训练</h3></div>
+            <form class="train-form" id="sheepTrainForm">
+              <label>训练数据集<select id="sheepTrainDatasetInput"></select></label>
+              <label>起始模型<select id="sheepTrainModelInput"></select></label>
+              <label>Epochs<input id="sheepEpochsInput" type="number" min="1" max="300" value="1"></label>
+              <label>Batch<input id="sheepBatchInput" type="number" min="1" max="64" value="2"></label>
+              <label>Image Size<input id="sheepImgszInput" type="number" min="128" max="2048" value="640"></label>
+              <label>Device<input id="sheepDeviceInput" type="text" value="cpu"></label>
+              <div class="button-row">
+                <button type="submit" class="primary-button" id="startSheepTraining">启动训练</button>
+                <button type="button" class="danger-button" id="stopSheepTraining">终止训练</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head">
+              <h3>训练状态</h3>
+              <button type="button" class="ghost-button" id="refreshSheepTraining">刷新</button>
+            </div>
+            <dl class="status-list">
+              <div><dt>状态</dt><dd id="sheepStatusState">-</dd></div>
+              <div><dt>消息</dt><dd id="sheepStatusMessage">-</dd></div>
+              <div><dt>开始时间</dt><dd id="sheepStartedAt">-</dd></div>
+              <div><dt>结束时间</dt><dd id="sheepFinishedAt">-</dd></div>
+              <div><dt>进程 ID</dt><dd id="sheepTrainingPid">-</dd></div>
+              <div><dt>最近模型</dt><dd id="sheepLastModel">-</dd></div>
+            </dl>
+            <pre id="sheepRawStatus">{}</pre>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-datasets">
+        <div class="panel-grid dataset-manager-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>数据集版本</h3>
+              <button type="button" class="ghost-button" id="refreshCowDatasets">刷新</button>
+            </div>
+            <form class="train-form" id="createCowDatasetForm">
+              <label class="full-field">新数据集名称<input id="newCowDatasetName" type="text" placeholder="例如 cow-clean-v1"></label>
+              <div class="button-row"><button type="submit" class="primary-button">创建数据集</button></div>
+            </form>
+            <ul class="dataset-list" id="cowDatasetList"></ul>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>样本筛选</h3></div>
+            <form class="train-form" id="cowSampleFilterForm">
+              <label>来源数据集<select id="cowSampleSourceDataset"></select></label>
+              <label>来源分组<select id="cowSampleSourceSplit"><option value="train">train</option><option value="val">valid</option><option value="test">test</option></select></label>
+              <label>目标数据集<select id="cowSampleTargetDataset"></select></label>
+              <label>导入分组<select id="cowSampleTargetSplit"><option value="train">train</option><option value="val">valid</option><option value="test">test</option></select></label>
+              <div class="button-row">
+                <button type="submit" class="primary-button">加载样本</button>
+                <button type="button" class="ghost-button" id="importSelectedCowSamples">导入选中</button>
+              </div>
+            </form>
+            <p class="hint" id="cowSampleSummary">选择来源数据集后加载样本。</p>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head"><h3>样本网格</h3></div>
+            <div class="sample-grid" id="cowSampleGrid"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-sheep-datasets">
+        <div class="panel-grid dataset-manager-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>数据集版本</h3>
+              <button type="button" class="ghost-button" id="refreshSheepDatasets">刷新</button>
+            </div>
+            <form class="train-form" id="createSheepDatasetForm">
+              <label class="full-field">新数据集名称<input id="newSheepDatasetName" type="text" placeholder="例如 sheep-clean-v1"></label>
+              <div class="button-row"><button type="submit" class="primary-button">创建数据集</button></div>
+            </form>
+            <ul class="dataset-list" id="sheepDatasetList"></ul>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h3>样本筛选</h3></div>
+            <form class="train-form" id="sheepSampleFilterForm">
+              <label>来源数据集<select id="sampleSourceDataset"></select></label>
+              <label>来源分组<select id="sampleSourceSplit"><option value="train">train</option><option value="val">valid</option><option value="test">test</option></select></label>
+              <label>目标数据集<select id="sampleTargetDataset"></select></label>
+              <label>导入分组<select id="sampleTargetSplit"><option value="train">train</option><option value="val">valid</option><option value="test">test</option></select></label>
+              <div class="button-row">
+                <button type="submit" class="primary-button">加载样本</button>
+                <button type="button" class="ghost-button" id="importSelectedSamples">导入选中</button>
+              </div>
+            </form>
+            <p class="hint" id="sampleSummary">选择来源数据集后加载样本。</p>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head"><h3>样本网格</h3></div>
+            <div class="sample-grid" id="sheepSampleGrid"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-sheep-models">
+        <div class="panel-grid">
+          <section class="panel wide-panel">
+            <div class="panel-head">
+              <h3>羊类模型列表</h3>
+              <button type="button" class="ghost-button" id="refreshSheepModels">刷新</button>
+            </div>
+            <p class="hint">识别模型：<strong id="sheepActiveModel">-</strong>　训练起始模型：<strong id="sheepTrainingModel">-</strong></p>
+            <ul class="model-list managed-model-list" id="sheepModelList"></ul>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-models">
+        <section class="panel">
+          <div class="panel-head">
+            <h3>牛类模型列表</h3>
+            <button type="button" class="ghost-button" id="refreshModels">刷新</button>
+          </div>
+          <p class="hint">识别模型：<strong id="activeModel">-</strong>　训练起始模型：<strong id="trainingModel">-</strong></p>
+          <ul class="model-list managed-model-list" id="modelList"></ul>
+        </section>
+      </section>
+
+      <section class="view" id="view-accounts">
+        <div class="panel-grid">
+          <section class="panel">
+            <div class="panel-head"><h3>创建管理员</h3></div>
+            <form class="train-form" id="createUserForm">
+              <label>用户名<input id="newUsername" type="text"></label>
+              <label>昵称<input id="newNickname" type="text"></label>
+              <label>角色<input id="newRole" type="text" value="admin"></label>
+              <label>初始密码<input id="newPassword" type="password"></label>
+              <div class="button-row"><button type="submit" class="primary-button">创建账号</button></div>
+            </form>
+          </section>
+
+          <section class="panel wide-panel">
+            <div class="panel-head">
+              <h3>管理员列表</h3>
+              <button type="button" class="ghost-button" id="refreshUsers">刷新</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>用户名</th><th>昵称</th><th>角色</th><th>状态</th><th>最后登录</th><th>操作</th></tr>
+                </thead>
+                <tbody id="usersBody"><tr><td colspan="7" class="blank-row">请先登录</td></tr></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/static/admin.js?v=20260609-default-dataset"></script>
+</body>
+</html>

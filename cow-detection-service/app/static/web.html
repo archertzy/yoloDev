@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图片识别测试台</title>
+  <link rel="stylesheet" href="/static/web.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="serviceLabel">Detection Service</p>
+        <h1 id="pageTitle">图片识别测试台</h1>
+      </div>
+      <div class="status-pill" id="healthStatus">连接中</div>
+    </header>
+
+    <section class="workspace">
+      <div class="panel controls">
+        <div class="panel-head">
+          <h2>输入图片</h2>
+          <p id="inputHint">上传一张图片进行识别。</p>
+        </div>
+
+        <label class="dropzone" id="dropzone">
+          <input id="imageInput" type="file" accept="image/*">
+          <span class="drop-icon">+</span>
+          <strong>选择图片</strong>
+          <small id="fileName">JPG、PNG 均可</small>
+        </label>
+
+        <div class="thresholds">
+          <label>
+            置信度
+            <input id="confInput" type="number" min="0.01" max="1" step="0.05" value="0.25">
+          </label>
+          <label>
+            IoU
+            <input id="iouInput" type="number" min="0.1" max="1" step="0.05" value="0.45">
+          </label>
+        </div>
+
+        <button id="detectButton" class="primary-button" type="button" disabled>开始识别</button>
+        <p class="message" id="message">等待选择图片。</p>
+      </div>
+
+      <div class="panel result-view">
+        <div class="panel-head result-head">
+          <div>
+            <h2>识别结果图片</h2>
+            <p id="summary">尚未识别</p>
+          </div>
+          <div class="count-badge">
+            <span id="cowCount">0</span>
+            <small id="countLabel">目标</small>
+          </div>
+        </div>
+
+        <div class="image-stage">
+          <img id="resultImage" alt="识别结果图片">
+          <div class="empty-state" id="emptyState">识别完成后，这里显示已经画好框的图片。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel table-panel">
+      <div class="panel-head">
+        <h2>位置框坐标</h2>
+        <p>返回每个目标的标签、置信度和 x1 / y1 / x2 / y2。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>标签</th>
+              <th>置信度</th>
+              <th>x1</th>
+              <th>y1</th>
+              <th>x2</th>
+              <th>y2</th>
+            </tr>
+          </thead>
+          <tbody id="detectionsBody">
+            <tr>
+              <td colspan="7" class="blank-row">暂无识别结果</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/web.js?v=sheep-cow-20260607"></script>
+</body>
+</html>

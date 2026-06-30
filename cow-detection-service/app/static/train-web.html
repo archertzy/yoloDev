@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>训练测试台</title>
+  <link rel="stylesheet" href="/static/train-web.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Cow Detection Service</p>
+        <h1>训练测试台</h1>
+        <p class="subtitle">使用当前训练方法启动一次继续训练，并实时查看状态。</p>
+      </div>
+      <nav>
+        <a href="/web">检测测试</a>
+        <a href="/docs">接口文档</a>
+      </nav>
+    </header>
+
+    <section class="grid">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>数据集状态</h2>
+          <button id="refreshDataset" type="button">刷新</button>
+        </div>
+        <div class="dataset-cards">
+          <div class="metric">
+            <span id="trainImages">0</span>
+            <small>train 图片</small>
+          </div>
+          <div class="metric">
+            <span id="trainLabels">0</span>
+            <small>train 标签</small>
+          </div>
+          <div class="metric">
+            <span id="valImages">0</span>
+            <small>val 图片</small>
+          </div>
+          <div class="metric">
+            <span id="valLabels">0</span>
+            <small>val 标签</small>
+          </div>
+        </div>
+        <p class="hint" id="datasetHint">训练前建议至少准备 train 和 val 数据。</p>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>启动继续训练</h2>
+          <span class="pill" id="runState">idle</span>
+        </div>
+        <form id="trainForm" class="form">
+          <label>
+            训练轮数 epochs
+            <input id="epochsInput" type="number" min="1" max="300" value="1">
+          </label>
+          <label>
+            批大小 batch
+            <input id="batchInput" type="number" min="1" max="64" value="2">
+          </label>
+          <label>
+            图片尺寸 imgsz
+            <input id="imgszInput" type="number" min="128" max="2048" value="640">
+          </label>
+          <label>
+            训练设备 device
+            <select id="deviceInput">
+              <option value="cpu">cpu</option>
+              <option value="0">GPU 0</option>
+            </select>
+          </label>
+          <button id="startButton" class="primary-button" type="submit">启动训练</button>
+          <button id="stopButton" class="primary-button" type="button" disabled>终止训练</button>
+        </form>
+        <p class="hint">CPU 测试建议 epochs 先用 1，确认流程跑通后再增加。</p>
+      </article>
+    </section>
+
+    <section class="grid lower">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>训练状态</h2>
+          <button id="refreshStatus" type="button">刷新</button>
+        </div>
+        <dl class="status-list">
+          <div><dt>状态</dt><dd id="statusState">idle</dd></div>
+          <div><dt>消息</dt><dd id="statusMessage">ready</dd></div>
+          <div><dt>开始时间</dt><dd id="startedAt">-</dd></div>
+          <div><dt>结束时间</dt><dd id="finishedAt">-</dd></div>
+          <div><dt>新模型</dt><dd id="lastModel">-</dd></div>
+        </dl>
+        <pre id="rawStatus">{}</pre>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <h2>模型列表</h2>
+          <button id="refreshModels" type="button">刷新</button>
+        </div>
+        <p class="active-model">当前模型：<strong id="activeModel">-</strong></p>
+        <ul id="modelList" class="model-list"></ul>
+      </article>
+    </section>
+
+    <p class="message" id="message">页面已加载。</p>
+  </main>
+
+  <script src="/static/train-web.js"></script>
+</body>
+</html>
